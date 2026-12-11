@@ -125,6 +125,7 @@
       return h.split("&")[0];
     }
 
+    window.addEventListener("hashchange", () => { if (!unlocked) window.location.reload(); });
     if (!getUrlSecret() || getUrlSecret().length < 24) {
       msgEl.textContent = "链接缺少 #专属解密密钥，仅凭网址前缀无法破解任何内容";
       msgEl.className = "zk-msg err";
