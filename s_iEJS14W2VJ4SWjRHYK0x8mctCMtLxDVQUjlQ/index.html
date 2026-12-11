@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <meta name="referrer" content="no-referrer" />
+  <title>PRIVATE ARCHIVE · SEALED</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Long+Cang&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style id="vault-boot-style">
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 36%, #fffaf0 0%, #f2e9d9 58%, #e5d8c2 100%);
+      color: #2b241e;
+    }
+    .zk-shell {
+      position: fixed; inset: 0; z-index: 3000;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .zk-shell.fade-out { opacity: 0; transform: scale(1.03); pointer-events: none; }
+    .zk-card {
+      width: 100%; max-width: 460px;
+      background: #fcf9f2;
+      border: 1px solid rgba(194, 145, 75, 0.48);
+      border-radius: 20px;
+      padding: 36px 32px 32px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(43, 36, 30, 0.15), 0 0 0 6px rgba(252, 249, 242, 0.72);
+    }
+    .zk-card.shake { animation: zkShake 0.42s ease both; }
+    @keyframes zkShake {
+      15%, 85% { transform: translateX(-5px); }
+      30%, 70% { transform: translateX(7px); }
+      50% { transform: translateX(-8px); }
+    }
+    .zk-seal {
+      width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #bd4d3e, #9e3b2e 58%, #7f2d23);
+      color: #fff8ee; display: flex; align-items: center; justify-content: center;
+      font-family: "Cormorant Garamond", Georgia, serif; font-size: 24px; letter-spacing: 0.08em;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.28), 0 8px 20px rgba(127,45,35,0.28);
+    }
+    .zk-kicker {
+      font-family: "IBM Plex Mono", monospace; font-size: 10.5px;
+      letter-spacing: 0.18em; color: #9e3b2e; margin-bottom: 6px;
+    }
+    .zk-title {
+      font-family: "Noto Serif SC", Georgia, serif; font-size: 26px;
+      font-weight: 600; margin-bottom: 6px;
+    }
+    .zk-sub { font-size: 13.5px; color: #685c51; margin-bottom: 22px; line-height: 1.6; }
+    .zk-pins { display: flex; justify-content: center; gap: 14px; margin-bottom: 16px; }
+    .zk-pin {
+      width: 64px; height: 72px; border-radius: 12px;
+      border: 1.5px solid #d4c3a8; background: #f8f3e8;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .zk-pin:focus-within { border-color: #9e3b2e; background: #fffdf9; transform: translateY(-2px); }
+    .zk-pin input {
+      width: 100%; height: 100%; border: 0; outline: none; background: transparent;
+      text-align: center; font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 34px; font-weight: 600; color: #9e3b2e; text-transform: uppercase;
+    }
+    .zk-msg { min-height: 22px; font-size: 12.5px; color: #938576; margin-bottom: 16px; }
+    .zk-msg.err { color: #9e3b2e; font-weight: 500; }
+    .zk-msg.ok { color: #8b3024; font-weight: 600; }
+    .zk-prog-wrap {
+      height: 5px; width: 100%; max-width: 280px; margin: 0 auto 16px;
+      border-radius: 99px; background: #efe7d8; overflow: hidden; display: none;
+    }
+    .zk-prog-bar {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #9e3b2e, #c2914b);
+      transition: width 0.16s ease;
+    }
+    .zk-btn {
+      width: 100%; max-width: 260px; padding: 11px 22px; border-radius: 999px;
+      border: 1px solid #9e3b2e; background: linear-gradient(135deg, #ad4335, #9e3b2e);
+      color: #fffaf2; font-size: 13.5px; font-weight: 500; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(158,59,46,0.22);
+    }
+    .zk-btn:disabled { opacity: 0.65; cursor: default; }
+  </style>
+</head>
+<body>
+  <div id="zk-shell" class="zk-shell">
+    <div id="zk-card" class="zk-card">
+      <div class="zk-seal">✦</div>
+      <div class="zk-kicker">AES-256-GCM · ZERO-KNOWLEDGE VAULT</div>
+      <h1 class="zk-title">私密纪念手账</h1>
+      <p id="zk-sub" class="zk-sub">需持完整专属密钥链接，并输入三位字母暗号方可解密开启</p>
+
+      <div id="zk-pins" class="zk-pins">
+        <label class="zk-pin"><input class="zk-in" type="text" maxlength="1" autocomplete="off" spellcheck="false" placeholder="·" aria-label="第1位" /></label>
+        <label class="zk-pin"><input class="zk-in" type="text" maxlength="1" autocomplete="off" spellcheck="false" placeholder="·" aria-label="第2位" /></label>
+        <label class="zk-pin"><input class="zk-in" type="text" maxlength="1" autocomplete="off" spellcheck="false" placeholder="·" aria-label="第3位" /></label>
+      </div>
+
+      <div id="zk-prog-wrap" class="zk-prog-wrap"><div id="zk-prog-bar" class="zk-prog-bar"></div></div>
+      <div id="zk-msg" class="zk-msg">请输入专属三位字母暗号进行本地解密</div>
+      <button id="zk-btn" class="zk-btn" type="button">✦ 验证密钥并解密开启</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const SALT = Uint8Array.from(atob("n35ktR9QPPvuKDd3HMMLlg=="), c => c.charCodeAt(0));
+    const shell = document.getElementById("zk-shell");
+    const card = document.getElementById("zk-card");
+    const inputs = Array.from(document.querySelectorAll(".zk-in"));
+    const msgEl = document.getElementById("zk-msg");
+    const btn = document.getElementById("zk-btn");
+    const progWrap = document.getElementById("zk-prog-wrap");
+    const progBar = document.getElementById("zk-prog-bar");
+
+    function getUrlSecret() {
+      const h = (window.location.hash || "").replace(/^#/, "");
+      if (!h) return "";
+      if (h.startsWith("k=")) return h.slice(2).split("&")[0];
+      return h.split("&")[0];
+    }
+
+    if (!getUrlSecret() || getUrlSecret().length < 24) {
+      msgEl.textContent = "链接缺少 #专属解密密钥，仅凭网址前缀无法破解任何内容";
+      msgEl.className = "zk-msg err";
+      btn.disabled = true;
+      inputs.forEach(i => i.disabled = true);
+      return;
+    }
+
+    setTimeout(() => inputs[0]?.focus(), 90);
+
+    let busy = false;
+    let unlocked = false;
+
+    async function deriveKey(urlSecret, pin3) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(urlSecret + "::" + pin3),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: SALT, iterations: 120000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+    }
+
+    async function fetchAndDecrypt(relPath, aesKey) {
+      const res = await fetch(relPath, { cache: "force-cache" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const iv = buf.slice(0, 12);
+      const ct = buf.slice(12);
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, ct);
+    }
+
+    function replaceAllVirtualUrls(str, mapObj) {
+      let out = str;
+      for (const [vPath, bUrl] of Object.entries(mapObj)) {
+        if (out.includes(vPath)) {
+          out = out.split(vPath + "?v=20261211r").join(bUrl);
+          out = out.split(vPath).join(bUrl);
+        }
+      }
+      return out;
+    }
+
+    async function attemptUnlock() {
+      if (busy || unlocked) return;
+      const pin = inputs.map(i => (i.value || "").trim().toUpperCase()).join("");
+      if (pin.length < 3) {
+        inputs.find(i => !i.value)?.focus();
+        return;
+      }
+      busy = true;
+      btn.disabled = true;
+      msgEl.textContent = "正在通过 AES-256-GCM 校验专属密钥...";
+      msgEl.className = "zk-msg";
+
+      try {
+        const aesKey = await deriveKey(getUrlSecret(), pin);
+        const corePlain = await fetchAndDecrypt("blobs/core_manifest.enc", aesKey);
+        const bundle = JSON.parse(new TextDecoder().decode(corePlain));
+
+        // Key + YYY mathematically verified! Clear #key from visible URL bar via replaceState while keeping in closure?
+        // Keep hash intact so user can bookmark/refresh seamlessly!
+        unlocked = true;
+        progWrap.style.display = "block";
+        progBar.style.width = "10%";
+        msgEl.textContent = "✦ 暗号正确 · 正在浏览器内存冲印加密相片 (0%)...";
+        msgEl.className = "zk-msg ok";
+
+        const manifest = bundle.assetManifest || {};
+        const blobMap = {};
+        const inflight = new Map();
+
+        async function decryptAsset(vPath) {
+          if (blobMap[vPath]) return blobMap[vPath];
+          if (inflight.has(vPath)) return inflight.get(vPath);
+          const item = manifest[vPath];
+          if (!item) return null;
+          const p = (async () => {
+            const plain = await fetchAndDecrypt(item.enc, aesKey);
+            const bUrl = URL.createObjectURL(new Blob([plain], { type: item.mime }));
+            blobMap[vPath] = bUrl;
+            return bUrl;
+          })();
+          inflight.set(vPath, p);
+          return p;
+        }
+
+        // Decrypt all eager assets (40 optimized HD photos + 25 stickers/avatars + Yuanyouhui BGM) in 8 parallel streams!
+        const eager = bundle.eagerAssets || [];
+        let doneCount = 0;
+        const CONCURRENCY = 8;
+        let cursor = 0;
+        async function worker() {
+          while (cursor < eager.length) {
+            const idx = cursor++;
+            await decryptAsset(eager[idx]);
+            doneCount++;
+            const pct = Math.min(98, Math.round(10 + (doneCount / Math.max(1, eager.length)) * 88));
+            progBar.style.width = pct + "%";
+            msgEl.textContent = `✦ 暗号正确 · 正在浏览器内存冲印加密相片 (${doneCount}/${eager.length})...`;
+          }
+        }
+        await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+        progBar.style.width = "100%";
+
+        // Expose decrypted asset map & on-demand Live Photo / Cinema Keyframe decryptor
+        window.__ASSET_BLOB_MAP__ = blobMap;
+        window.__resolveAssetAsync = decryptAsset;
+        window.__ALREADY_UNLOCKED_YYY__ = true;
+
+        // Rewrite virtual image paths in bootstrap JSON & HTML markup to in-memory blob: URLs
+        const bootJsonStr = replaceAllVirtualUrls(JSON.stringify(bundle.bootstrap), blobMap);
+        window.__STATIC_BOOTSTRAP__ = JSON.parse(bootJsonStr);
+
+        document.title = bundle.title || "Archive";
+        const styleEl = document.createElement("style");
+        styleEl.textContent = bundle.css;
+        document.head.appendChild(styleEl);
+
+        const cleanBodyHtml = replaceAllVirtualUrls(bundle.bodyHtml, blobMap);
+        const mountContainer = document.createElement("div");
+        mountContainer.innerHTML = cleanBodyHtml;
+        while (mountContainer.firstChild) {
+          document.body.insertBefore(mountContainer.firstChild, shell);
+        }
+
+        // Build topological ES module blob: graph
+        const order = [
+          "sound.js",
+          "anime_scenes.js",
+          "cinema_score.js",
+          "brand_and_bgm.js",
+          "roaming_cats.js",
+          "echoes_archive.js",
+          "darkroom_gallery.js",
+          "nano_anime_cinema.js",
+          "finale_and_app.js",
+        ];
+        const modUrls = {};
+        for (const name of order) {
+          let code = replaceAllVirtualUrls(bundle.modules[name], blobMap);
+          for (const [depName, depBlobUrl] of Object.entries(modUrls)) {
+            code = code.replaceAll(`./${depName}?v=20261211r`, depBlobUrl);
+            code = code.replaceAll(`./${depName}`, depBlobUrl);
+          }
+          modUrls[name] = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+        }
+
+        const entryScript = document.createElement("script");
+        entryScript.type = "module";
+        entryScript.src = modUrls["finale_and_app.js"];
+        document.body.appendChild(entryScript);
+
+        // Background warm-up of Cover Live Photo MP4 & Cinema keyframes so playback is instant!
+        setTimeout(() => {
+          
+          Object.keys(manifest).forEach(k => {
+            if (k.startsWith("/assets/cinema/")) decryptAsset(k).catch(() => {});
+          });
+        }, 400);
+
+        shell.classList.add("fade-out");
+        setTimeout(() => shell.remove(), 700);
+      } catch (err) {
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+        msgEl.textContent = "密钥或三位暗号不正确，无法解密内容";
+        msgEl.className = "zk-msg err";
+        inputs.forEach(i => { i.value = ""; });
+        busy = false;
+        btn.disabled = false;
+        inputs[0]?.focus();
+      }
+    }
+
+    inputs.forEach((inp, idx) => {
+      inp.addEventListener("input", () => {
+        const v = (inp.value || "").replace(/[^a-zA-Z]/g, "").slice(-1).toUpperCase();
+        inp.value = v;
+        if (v) {
+          if (idx < inputs.length - 1) inputs[idx + 1].focus();
+          else attemptUnlock();
+        }
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !inp.value && idx > 0) {
+          e.preventDefault();
+          inputs[idx - 1].value = "";
+          inputs[idx - 1].focus();
+        } else if (e.key === "Enter") {
+          attemptUnlock();
+        }
+      });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (unlocked || busy || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (inputs.includes(document.activeElement)) return;
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+        const box = inputs.find(b => !b.value) || inputs[2];
+        box.value = e.key.toUpperCase();
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+
+    btn.addEventListener("click", attemptUnlock);
+  })();
+  </script>
+</body>
+</html>
