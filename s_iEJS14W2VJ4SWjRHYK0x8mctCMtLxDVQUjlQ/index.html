@@ -109,7 +109,7 @@
 
   <script>
   (() => {
-    const SALT = Uint8Array.from(atob("83+cG+dV+63O2Wh5D/L0Bw=="), c => c.charCodeAt(0));
+    const SALT = Uint8Array.from(atob("t4lFe8DYun2iay7hvtYeRQ=="), c => c.charCodeAt(0));
     const shell = document.getElementById("zk-shell");
     const card = document.getElementById("zk-card");
     const inputs = Array.from(document.querySelectorAll(".zk-in"));
@@ -195,7 +195,7 @@
 
       try {
         const aesKey = await deriveKey(getUrlSecret(), pin);
-        const corePlain = await fetchAndDecrypt("blobs/core_manifest.enc", aesKey);
+        const corePlain = await fetchAndDecrypt("blobs/core_130c1cbf4cf298c7a6.enc", aesKey);
         const bundle = JSON.parse(new TextDecoder().decode(corePlain));
 
         unlocked = true;
