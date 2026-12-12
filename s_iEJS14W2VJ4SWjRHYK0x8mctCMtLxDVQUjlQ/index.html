@@ -85,6 +85,15 @@
       box-shadow: 0 10px 24px rgba(158,59,46,0.22);
     }
     .zk-btn:disabled { opacity: 0.65; cursor: default; }
+    @media (max-width: 520px) {
+      .zk-shell { padding: 16px; }
+      .zk-card { padding: 26px 20px 24px; border-radius: 16px; }
+      .zk-seal { width: 56px; height: 56px; font-size: 20px; margin-bottom: 10px; }
+      .zk-title { font-size: 22px; }
+      .zk-sub { font-size: 12.5px; margin-bottom: 16px; }
+      .zk-pin { width: 56px; height: 64px; }
+      .zk-pin input { font-size: 28px; }
+    }
   </style>
 </head>
 <body>
@@ -109,7 +118,7 @@
 
   <script>
   (() => {
-    const SALT = Uint8Array.from(atob("sJUH0tMWvw0JuAo3dDHqPw=="), c => c.charCodeAt(0));
+    const SALT = Uint8Array.from(atob("oYEIlrkNyZ49wuqbSPmwbg=="), c => c.charCodeAt(0));
     const shell = document.getElementById("zk-shell");
     const card = document.getElementById("zk-card");
     const inputs = Array.from(document.querySelectorAll(".zk-in"));
@@ -195,7 +204,7 @@
 
       try {
         const aesKey = await deriveKey(getUrlSecret(), pin);
-        const corePlain = await fetchAndDecrypt("blobs/core_0c24eb9c8e2cf2aaea.enc", aesKey);
+        const corePlain = await fetchAndDecrypt("blobs/core_fb916b44516f167102.enc", aesKey);
         const bundle = JSON.parse(new TextDecoder().decode(corePlain));
 
         unlocked = true;
