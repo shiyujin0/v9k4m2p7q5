@@ -102,14 +102,14 @@
       </div>
 
       <div id="zk-prog-wrap" class="zk-prog-wrap"><div id="zk-prog-bar" class="zk-prog-bar"></div></div>
-      <div id="zk-msg" class="zk-msg">请输入专属三位字母暗号进行本地解密</div>
+      <div id="zk-msg" class="zk-msg">请输入三位字母暗号进行本地解密</div>
       <button id="zk-btn" class="zk-btn" type="button">✦ 验证密钥并解密开启</button>
     </div>
   </div>
 
   <script>
   (() => {
-    const SALT = Uint8Array.from(atob("n35ktR9QPPvuKDd3HMMLlg=="), c => c.charCodeAt(0));
+    const SALT = Uint8Array.from(atob("83+cG+dV+63O2Wh5D/L0Bw=="), c => c.charCodeAt(0));
     const shell = document.getElementById("zk-shell");
     const card = document.getElementById("zk-card");
     const inputs = Array.from(document.querySelectorAll(".zk-in"));
@@ -117,6 +117,10 @@
     const btn = document.getElementById("zk-btn");
     const progWrap = document.getElementById("zk-prog-wrap");
     const progBar = document.getElementById("zk-prog-bar");
+
+    function escapeReg(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
 
     function getUrlSecret() {
       const h = (window.location.hash || "").replace(/^#/, "");
@@ -158,7 +162,7 @@
     }
 
     async function fetchAndDecrypt(relPath, aesKey) {
-      const res = await fetch(relPath, { cache: "force-cache" });
+      const res = await fetch(relPath, { cache: "no-cache" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const buf = new Uint8Array(await res.arrayBuffer());
       const iv = buf.slice(0, 12);
@@ -170,8 +174,8 @@
       let out = str;
       for (const [vPath, bUrl] of Object.entries(mapObj)) {
         if (out.includes(vPath)) {
-          out = out.split(vPath + "?v=20261211r").join(bUrl);
-          out = out.split(vPath).join(bUrl);
+          const re = new RegExp(escapeReg(vPath) + "(?:\\?v=[a-zA-Z0-9_.-]+)?", "g");
+          out = out.replace(re, bUrl);
         }
       }
       return out;
@@ -194,8 +198,6 @@
         const corePlain = await fetchAndDecrypt("blobs/core_manifest.enc", aesKey);
         const bundle = JSON.parse(new TextDecoder().decode(corePlain));
 
-        // Key + YYY mathematically verified! Clear #key from visible URL bar via replaceState while keeping in closure?
-        // Keep hash intact so user can bookmark/refresh seamlessly!
         unlocked = true;
         progWrap.style.display = "block";
         progBar.style.width = "10%";
@@ -207,21 +209,21 @@
         const inflight = new Map();
 
         async function decryptAsset(vPath) {
-          if (blobMap[vPath]) return blobMap[vPath];
-          if (inflight.has(vPath)) return inflight.get(vPath);
-          const item = manifest[vPath];
+          const cleanKey = String(vPath || "").split("?")[0];
+          if (blobMap[cleanKey]) return blobMap[cleanKey];
+          if (inflight.has(cleanKey)) return inflight.get(cleanKey);
+          const item = manifest[cleanKey];
           if (!item) return null;
           const p = (async () => {
             const plain = await fetchAndDecrypt(item.enc, aesKey);
             const bUrl = URL.createObjectURL(new Blob([plain], { type: item.mime }));
-            blobMap[vPath] = bUrl;
+            blobMap[cleanKey] = bUrl;
             return bUrl;
           })();
-          inflight.set(vPath, p);
+          inflight.set(cleanKey, p);
           return p;
         }
 
-        // Decrypt all eager assets (40 optimized HD photos + 25 stickers/avatars + Yuanyouhui BGM) in 8 parallel streams!
         const eager = bundle.eagerAssets || [];
         let doneCount = 0;
         const CONCURRENCY = 8;
@@ -239,12 +241,10 @@
         await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
         progBar.style.width = "100%";
 
-        // Expose decrypted asset map & on-demand Live Photo / Cinema Keyframe decryptor
         window.__ASSET_BLOB_MAP__ = blobMap;
         window.__resolveAssetAsync = decryptAsset;
         window.__ALREADY_UNLOCKED_YYY__ = true;
 
-        // Rewrite virtual image paths in bootstrap JSON & HTML markup to in-memory blob: URLs
         const bootJsonStr = replaceAllVirtualUrls(JSON.stringify(bundle.bootstrap), blobMap);
         window.__STATIC_BOOTSTRAP__ = JSON.parse(bootJsonStr);
 
@@ -260,7 +260,6 @@
           document.body.insertBefore(mountContainer.firstChild, shell);
         }
 
-        // Build topological ES module blob: graph
         const order = [
           "sound.js",
           "anime_scenes.js",
@@ -276,8 +275,8 @@
         for (const name of order) {
           let code = replaceAllVirtualUrls(bundle.modules[name], blobMap);
           for (const [depName, depBlobUrl] of Object.entries(modUrls)) {
-            code = code.replaceAll(`./${depName}?v=20261211r`, depBlobUrl);
-            code = code.replaceAll(`./${depName}`, depBlobUrl);
+            const depRe = new RegExp(escapeReg("./" + depName) + "(?:\\?v=[a-zA-Z0-9_.-]+)?", "g");
+            code = code.replace(depRe, depBlobUrl);
           }
           modUrls[name] = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
         }
@@ -287,13 +286,11 @@
         entryScript.src = modUrls["finale_and_app.js"];
         document.body.appendChild(entryScript);
 
-        // Background warm-up of Cover Live Photo MP4 & Cinema keyframes so playback is instant!
         setTimeout(() => {
-          
           Object.keys(manifest).forEach(k => {
             if (k.startsWith("/assets/cinema/")) decryptAsset(k).catch(() => {});
           });
-        }, 400);
+        }, 350);
 
         shell.classList.add("fade-out");
         setTimeout(() => shell.remove(), 700);
